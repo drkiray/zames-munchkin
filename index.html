@@ -3,124 +3,203 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f2eb">
+  <meta name="theme-color" content="#21151a">
   <title>Замес Манчкин</title>
   <style>
     :root {
       color-scheme: light;
       font: 16px system-ui, sans-serif;
-      color: #24252b;
-      background: #f5f2eb;
-      --red: #9e2f38;
-      --red-bg: #f9e6e8;
-      --blue: #244e9b;
-      --blue-bg: #e8eefc;
-      --green: #146653;
-      --green-bg: #e4f2e9;
+      color: #382017;
+      background: #21151a;
     }
 
     * { box-sizing: border-box; }
-    body { margin: 0; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: radial-gradient(ellipse at top, #48242a, #21151a 42rem);
+    }
 
     main {
-      max-width: 660px;
+      max-width: 580px;
       margin: 0 auto;
-      padding: 18px 12px;
+      padding: 14px 14px 24px;
+    }
+
+    .masthead {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: clamp(136px, 42vw, 188px);
+      margin-bottom: 12px;
+      padding: 22px;
+      border: 1px solid #a87b49;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #1d1018b3, #1d101815 74%),
+        #281620 url("dungeon.jpg") right 55% / cover no-repeat;
+      box-shadow: 0 5px 16px #0f090c80;
+    }
+
+    .masthead::after {
+      position: absolute;
+      inset: 5px;
+      border: 1px solid #f6cf8c38;
+      border-radius: 8px;
+      content: "";
+      pointer-events: none;
     }
 
     h1 {
-      margin: 0 0 12px;
-      font-size: clamp(1.7rem, 6vw, 2.4rem);
-      line-height: 1.1;
+      margin: 0;
+      color: #fff0cf;
+      font: bold clamp(2.1rem, 10vw, 3.4rem)/1 Georgia, serif;
       letter-spacing: -.05em;
+      text-shadow: 0 2px 6px #160c13, 0 1px 14px #160c13;
     }
 
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin: 0 0 14px;
-      padding: 0;
-      list-style: none;
+    h1 span {
+      display: block;
+      margin: 0 0 6px 2px;
+      color: #f6c67c;
+      font: 800 .75rem/1 system-ui, sans-serif;
+      letter-spacing: .24em;
+      text-transform: uppercase;
     }
-
-    .legend li {
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: var(--tint);
-      color: var(--ink);
-      font-size: .75rem;
-      font-weight: 750;
-    }
-
-    .player-1 { --ink: var(--red); --tint: var(--red-bg); }
-    .player-2 { --ink: var(--blue); --tint: var(--blue-bg); }
-    .player-3 { --ink: var(--green); --tint: var(--green-bg); }
 
     #bases {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
     }
 
     .base {
-      --ink: #3b3a43;
-      --tint: #efede8;
-      padding: 9px;
-      border: 1px solid #dfdbd1;
-      border-radius: 14px;
-      background: #fffdf9;
+      padding: 11px 12px 12px;
+      border: 1px solid #a77a4c;
+      border-radius: 11px;
+      background: radial-gradient(ellipse at top left, #fff4d8, #e9cda3);
+      box-shadow: inset 0 0 0 2px #fff3d280, 0 3px 8px #170e1366;
+    }
+
+    .base-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 0 9px;
+      border-bottom: 1px solid #9767414a;
     }
 
     h2 {
-      margin: 1px 2px 6px;
-      font-size: 1.05rem;
-      line-height: 1.2;
+      margin: 0 0 4px;
+      font: bold clamp(1.4rem, 6.5vw, 1.9rem)/1.1 Georgia, serif;
+    }
+
+    .total {
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      color: #674333;
+      font-size: .72rem;
+      font-weight: 700;
+    }
+
+    .total output {
+      color: #382017;
+      font-size: .95rem;
     }
 
     .counter {
       display: grid;
-      grid-template-columns: auto 44px minmax(0, 1fr) 44px;
+      min-width: 0;
       align-items: center;
       color: var(--ink);
-      margin-bottom: 4px;
     }
 
-    .counter:first-of-type {
-      padding-bottom: 5px;
-      border-bottom: 1px solid #e8e4da;
+    .strength {
+      --ink: #603624;
+      --tint: #f8dfb8;
+      grid-template-columns: 44px minmax(30px, 1fr) 44px;
     }
 
     .label {
-      min-width: 30px;
-      padding-right: 4px;
-      font-size: .68rem;
-      font-weight: 750;
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: .7rem;
+      font-weight: 800;
+      letter-spacing: .045em;
+      text-transform: uppercase;
     }
 
-    .player-label {
+    .strength .label { margin-bottom: 3px; }
+
+    .players {
       display: grid;
-      place-items: center;
-      width: 21px;
-      height: 21px;
-      border-radius: 50%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 9px;
+    }
+
+    .player-1 {
+      --ink: #812536;
+      --tint: #fbebdf;
+      --line: #aa5a65;
+    }
+
+    .player-2 {
+      --ink: #254c7e;
+      --tint: #e7eff4;
+      --line: #637fa5;
+    }
+
+    .player-3 {
+      --ink: #235d46;
+      --tint: #e7efe0;
+      --line: #63866e;
+    }
+
+    .player {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--line);
+      border-radius: 8px;
       background: var(--tint);
+    }
+
+    .player .label { padding: 6px 0 2px; }
+
+    .player output {
+      grid-area: 2 / 1 / 3 / -1;
+      padding: 0 3px 4px;
+      font-size: 1.55rem;
+      line-height: 1.05;
     }
 
     button {
-      height: 44px;
+      min-height: 44px;
       padding: 0;
-      border: 0;
-      border-radius: 8px;
+      border: 1px solid #97674170;
+      border-radius: 6px;
       background: var(--tint);
       color: inherit;
-      font: 600 1.4rem/1 system-ui, sans-serif;
+      font: 650 1.5rem/1 system-ui, sans-serif;
       touch-action: manipulation;
       cursor: pointer;
     }
 
-    button:active { background: var(--ink); color: white; }
-    button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+    .player button {
+      grid-row: 3;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0 0 0 7px;
+      background: rgba(56, 32, 23, .05);
+    }
+
+    .player button:last-child {
+      border-left: 1px solid var(--line);
+      border-radius: 0 0 7px 0;
+    }
+
+    .counter button:active { background: var(--ink); color: white; }
+    button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
 
     output {
       text-align: center;
@@ -130,35 +209,18 @@
       overflow-wrap: anywhere;
     }
 
-    .total {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 4px;
-      margin: 5px 2px 0;
-      color: #55535d;
-      font-size: .75rem;
-    }
-
-    .total output { color: #24252b; font-size: .9rem; }
-
-    @media (max-width: 389px) {
+    @media (max-width: 359px) {
       main { padding-inline: 8px; }
-      .base { padding-inline: 6px; }
-      .label { min-width: 25px; padding-right: 2px; font-size: .62rem; }
-      .counter { grid-template-columns: auto 40px minmax(0, 1fr) 40px; }
-      .counter output { font-size: 1rem; }
+      .base { padding-inline: 9px; }
+      .players { gap: 5px; }
     }
   </style>
 </head>
 <body>
   <main>
-    <h1>Замес Манчкин</h1>
-    <ul class="legend" aria-label="Игроки">
-      <li class="player-1">Игрок 1</li>
-      <li class="player-2">Игрок 2</li>
-      <li class="player-3">Игрок 3</li>
-    </ul>
+    <header class="masthead">
+      <h1><span>Замес</span> Манчкин</h1>
+    </header>
     <div id="bases"></div>
   </main>
   <script>
@@ -177,23 +239,32 @@
       }
     } catch {}
 
-    document.querySelector('#bases').innerHTML = bases.map((base, baseIndex) => `
-      <section class="base" aria-labelledby="base-${baseIndex}">
-        <h2 id="base-${baseIndex}">База ${baseIndex + 1}</h2>
-        ${base.map((value, index) => {
-          const label = index ? `игрок ${index}` : 'сила базы';
-          const context = `База ${baseIndex + 1}, ${label}`;
-          return `
-            <div class="counter ${index ? `player-${index}` : ''}">
-              <span class="label">${index ? `<span class="player-label" aria-label="${label}">${index}</span>` : 'Сила'}</span>
-              <button type="button" data-base="${baseIndex}" data-index="${index}" data-delta="-1" aria-label="${context}, убавить">−</button>
-              <output aria-label="${context}">${value}</output>
-              <button type="button" data-base="${baseIndex}" data-index="${index}" data-delta="1" aria-label="${context}, прибавить">+</button>
-            </div>`;
-        }).join('')}
-        <div class="total">Сумма игроков <output aria-live="off">${base[1] + base[2] + base[3]}</output></div>
-      </section>
-    `).join('');
+    document.querySelector('#bases').innerHTML = bases.map((base, baseIndex) => {
+      const baseName = `База ${baseIndex + 1}`;
+      const [strength, ...players] = base.map((value, index) => {
+        const label = index ? `Игрок ${index}` : 'Сила базы';
+        const context = `${baseName}, ${label.toLowerCase()}`;
+        return `
+          <div class="counter ${index ? `player player-${index}` : 'strength'}">
+            <span class="label">${label}</span>
+            <button type="button" data-base="${baseIndex}" data-index="${index}" data-delta="-1" aria-label="${context}, убавить">−</button>
+            <output aria-label="${context}">${value}</output>
+            <button type="button" data-base="${baseIndex}" data-index="${index}" data-delta="1" aria-label="${context}, прибавить">+</button>
+          </div>`;
+      });
+
+      return `
+        <section class="base" aria-labelledby="base-${baseIndex}">
+          <div class="base-header">
+            <div>
+              <h2 id="base-${baseIndex}">${baseName}</h2>
+              <div class="total">Сумма игроков <output aria-live="off">${base[1] + base[2] + base[3]}</output></div>
+            </div>
+            ${strength}
+          </div>
+          <div class="players">${players.join('')}</div>
+        </section>`;
+    }).join('');
 
     document.querySelector('#bases').addEventListener('click', event => {
       const button = event.target.closest('button');
