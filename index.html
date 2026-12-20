@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Замес Манчкин</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 16px system-ui, sans-serif;
+      color: #24252b;
+      background: #f5f2eb;
+      --red: #9e2f38;
+      --red-bg: #f9e6e8;
+      --blue: #244e9b;
+      --blue-bg: #e8eefc;
+      --green: #146653;
+      --green-bg: #e4f2e9;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+
+    main {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 18px 12px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.7rem, 6vw, 2.4rem);
+      line-height: 1.1;
+      letter-spacing: -.05em;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin: 0 0 14px;
+      padding: 0;
+      list-style: none;
+    }
+
+    .legend li {
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--ink);
+      font-size: .75rem;
+      font-weight: 750;
+    }
+
+    .player-1 { --ink: var(--red); --tint: var(--red-bg); }
+    .player-2 { --ink: var(--blue); --tint: var(--blue-bg); }
+    .player-3 { --ink: var(--green); --tint: var(--green-bg); }
+
+    #bases {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .base {
+      --ink: #3b3a43;
+      --tint: #efede8;
+      padding: 9px;
+      border: 1px solid #dfdbd1;
+      border-radius: 14px;
+      background: #fffdf9;
+    }
+
+    h2 {
+      margin: 1px 2px 6px;
+      font-size: 1.05rem;
+      line-height: 1.2;
+    }
+
+    .counter {
+      display: grid;
+      grid-template-columns: auto 44px minmax(0, 1fr) 44px;
+      align-items: center;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .counter:first-of-type {
+      padding-bottom: 5px;
+      border-bottom: 1px solid #e8e4da;
+    }
+
+    .label {
+      min-width: 30px;
+      padding-right: 4px;
+      font-size: .68rem;
+      font-weight: 750;
+    }
+
+    .player-label {
+      display: grid;
+      place-items: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      background: var(--tint);
+    }
+
+    button {
+      height: 44px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: var(--tint);
+      color: inherit;
+      font: 600 1.4rem/1 system-ui, sans-serif;
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    button:active { background: var(--ink); color: white; }
+    button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+    output {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+
+    .total {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      margin: 5px 2px 0;
+      color: #55535d;
+      font-size: .75rem;
+    }
+
+    .total output { color: #24252b; font-size: .9rem; }
+
+    @media (max-width: 389px) {
+      main { padding-inline: 8px; }
+      .base { padding-inline: 6px; }
+      .label { min-width: 25px; padding-right: 2px; font-size: .62rem; }
+      .counter { grid-template-columns: auto 40px minmax(0, 1fr) 40px; }
+      .counter output { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Замес Манчкин</h1>
+    <ul class="legend" aria-label="Игроки">
+      <li class="player-1">Игрок 1</li>
+      <li class="player-2">Игрок 2</li>
+      <li class="player-3">Игрок 3</li>
+    </ul>
+    <div id="bases"></div>
+  </main>
+  <script>
+    const storageKey = 'munchkin-score';
+    const bases = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey));
+      if (saved) {
+        bases.forEach((base, baseIndex) => {
+          base.forEach((_, index) => {
+            const value = saved[baseIndex]?.[index];
+            if (Number.isFinite(value)) base[index] = value;
+          });
+        });
+      }
+    } catch {}
+
+    document.querySelector('#bases').innerHTML = bases.map((base, baseIndex) => `
+      <section class="base" aria-labelledby="base-${baseIndex}">
+        <h2 id="base-${baseIndex}">База ${baseIndex + 1}</h2>
+        ${base.map((value, index) => {
+          const label = index ? `игрок ${index}` : 'сила базы';
+          const context = `База ${baseIndex + 1}, ${label}`;
+          return `
+            <div class="counter ${index ? `player-${index}` : ''}">
+              <span class="label">${index ? `<span class="player-label" aria-label="${label}">${index}</span>` : 'Сила'}</span>
+              <button type="button" data-base="${baseIndex}" data-index="${index}" data-delta="-1" aria-label="${context}, убавить">−</button>
+              <output aria-label="${context}">${value}</output>
+              <button type="button" data-base="${baseIndex}" data-index="${index}" data-delta="1" aria-label="${context}, прибавить">+</button>
+            </div>`;
+        }).join('')}
+        <div class="total">Сумма игроков <output aria-live="off">${base[1] + base[2] + base[3]}</output></div>
+      </section>
+    `).join('');
+
+    document.querySelector('#bases').addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+
+      const { base, index, delta } = button.dataset;
+      const scores = bases[base];
+      scores[index] += Number(delta);
+      button.parentElement.querySelector('output').value = scores[index];
+      button.closest('.base').querySelector('.total output').value = scores[1] + scores[2] + scores[3];
+
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(bases));
+      } catch {}
+    });
+  </script>
+</body>
+</html>
